@@ -1,0 +1,39 @@
+# ROS 2 build directories
+build/
+install/
+log/
+
+# Python Virtual Environments
+venv/
+.venv/
+env/
+.env/
+
+# Python cache & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+*.egg
+
+# Large mapping databases & bags
+backup_mapping/
+*.db
+*.db.backup
+*.db-journal
+*.bag
+*.mcap
+
+# Temporary & backup files
+*~
+*.swp
+*.swo
+*.bak
+*.backup
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

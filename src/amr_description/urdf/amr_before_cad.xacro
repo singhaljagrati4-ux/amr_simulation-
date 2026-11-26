@@ -1,0 +1,181 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="industrial_amr">
+
+  <!-- Provisional robot parameters -->
+  <xacro:property name="wheel_radius" value="0.0762"/>
+  <xacro:property name="wheel_width" value="0.040"/>
+  <xacro:property name="wheel_x" value="0.1013"/>
+  <xacro:property name="wheel_y" value="0.1548"/>
+
+  <!-- Materials -->
+  <material name="green">
+    <color rgba="0.1 0.45 0.2 1"/>
+  </material>
+
+  <material name="black">
+    <color rgba="0.1 0.1 0.1 1"/>
+  </material>
+
+  <material name="grey">
+    <color rgba="0.5 0.5 0.5 1"/>
+  </material>
+
+  <!-- Ground reference -->
+  <link name="base_footprint"/>
+
+  <!-- Main chassis -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0.17"/>
+      <mass value="18.0"/>
+      <inertia ixx="0.25" ixy="0" ixz="0"
+               iyy="0.25" iyz="0" izz="0.30"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0.175"/>
+      <geometry>
+        <box size="0.255 0.245 0.070"/>
+      </geometry>
+      <material name="green"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0.175"/>
+      <geometry>
+        <box size="0.255 0.245 0.070"/>
+      </geometry>
+    </collision>
+
+    <!-- Upper equipment enclosure -->
+    <visual>
+      <origin xyz="0.005 0 0.260"/>
+      <geometry>
+        <box size="0.225 0.175 0.100"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0.005 0 0.260"/>
+      <geometry>
+        <box size="0.225 0.175 0.100"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+  </joint>
+
+  <!-- Reusable wheel definition -->
+  <xacro:macro name="wheel" params="name x y">
+
+    <link name="${name}_wheel_link">
+
+      <inertial>
+        <mass value="0.90"/>
+        <inertia ixx="0.002" ixy="0" ixz="0"
+                 iyy="0.002" iyz="0" izz="0.0035"/>
+      </inertial>
+
+      <visual>
+        <origin rpy="1.57079632679 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}"
+                    length="${wheel_width}"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+
+      <collision>
+        <origin rpy="1.57079632679 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}"
+                    length="${wheel_width}"/>
+        </geometry>
+      </collision>
+
+    </link>
+
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="${x} ${y} ${wheel_radius}"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="20" velocity="15"/>
+      <dynamics damping="0.05" friction="0.02"/>
+    </joint>
+
+  </xacro:macro>
+
+  <!-- Four wheels -->
+  <xacro:wheel name="front_left"
+               x="${wheel_x}" y="${wheel_y}"/>
+
+  <xacro:wheel name="front_right"
+               x="${wheel_x}" y="${-wheel_y}"/>
+
+  <xacro:wheel name="rear_left"
+               x="${-wheel_x}" y="${wheel_y}"/>
+
+  <xacro:wheel name="rear_right"
+               x="${-wheel_x}" y="${-wheel_y}"/>
+
+  <!-- Livox Mid-360 mounting frame -->
+  <link name="livox_frame"/>
+
+  <joint name="livox_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="livox_frame"/>
+    <origin xyz="0 0 0.330"/>
+  </joint>
+
+    <!-- ROS 2 Control interfaces for four-wheel drive -->
+  <ros2_control name="GazeboSimSystem" type="system">
+
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <joint name="front_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="front_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+  </ros2_control>
+
+  <!-- Gazebo Harmonic control plugin -->
+  <gazebo>
+    <plugin
+      filename="gz_ros2_control-system"
+      name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+
+      <parameters>
+        $(find amr_description)/config/controllers.yaml
+      </parameters>
+
+    </plugin>
+  </gazebo>
+
+</robot>

@@ -1,0 +1,420 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="industrial_amr">
+
+  <!-- Provisional robot parameters -->
+  <xacro:property name="wheel_radius" value="0.0762"/>
+  <xacro:property name="wheel_width" value="0.040"/>
+  <xacro:property name="wheel_x" value="0.095"/>
+  <xacro:property name="wheel_y" value="0.1035"/>
+  <xacro:property name="wheel_z" value="-0.0245"/>
+
+  <!-- Materials -->
+  <material name="green">
+    <color rgba="0.1 0.45 0.2 1"/>
+  </material>
+
+  <material name="black">
+    <color rgba="0.1 0.1 0.1 1"/>
+  </material>
+
+  <material name="grey">
+    <color rgba="0.5 0.5 0.5 1"/>
+  </material>
+
+
+  <!-- Ground reference -->
+  <link name="base_footprint"/>
+
+  <!-- Main chassis -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="8.7"/>
+      <inertia ixx="0.0387" ixy="0" ixz="0"
+               iyy="0.0922" iyz="0" izz="0.1242"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0.0"/>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/chassis.stl"/>
+      </geometry>
+      <material name="green"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 -0.0205"/>
+      <geometry>
+        <box size="0.34 0.160 0.065"/>
+      </geometry>
+    </collision>
+
+    <!-- <visual>
+      <origin xyz="0.005 0 0.260"/>
+      <geometry>
+        <box size="0.225 0.175 0.100"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0.005 0 0.260"/>
+      <geometry>
+        <box size="0.225 0.175 0.100"/>
+      </geometry>
+    </collision> -->
+  
+</link>
+
+
+  <!-- Battery: independent blue visual -->
+  <link name="battery_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="3.0"/>
+      <inertia ixx="0.0110" ixy="0" ixz="0"
+               iyy="0.0060" iyz="0" izz="0.0110"/>
+    </inertial>
+
+    <visual>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_00.stl"/>
+      </geometry>
+      <material name="battery_blue">
+        <color rgba="0.05 0.20 0.85 1.0"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="battery_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="battery_link"/>
+    <origin xyz="0 0 0"/>
+  </joint>
+
+  <!-- Jetson: independent black visual -->
+  <link name="jetson_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.00524" ixy="0" ixz="0"
+               iyy="0.00135" iyz="0" izz="0.00602"/>
+    </inertial>
+
+    <visual>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_45.stl"/>
+      </geometry>
+      <material name="jetson_black">
+        <color rgba="0.02 0.02 0.02 1.0"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="jetson_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="jetson_link"/>
+    <origin xyz="0 0 0"/>
+  </joint>
+
+  <!-- Livox Mid-360: independent yellow CAD components -->
+  <link name="livox_cad_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.5"/>
+      <inertia ixx="0.00028" ixy="0" ixz="0"
+               iyy="0.00028" iyz="0" izz="0.00028"/>
+    </inertial>
+
+    <visual>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_46.stl"/>
+      </geometry>
+      <material name="livox_yellow">
+        <color rgba="1.0 0.85 0.0 1.0"/>
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_47.stl"/>
+      </geometry>
+      <material name="livox_yellow">
+        <color rgba="1.0 0.85 0.0 1.0"/>
+      </material>
+    </visual>
+    <visual>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_48.stl"/>
+      </geometry>
+      <material name="livox_yellow">
+        <color rgba="1.0 0.85 0.0 1.0"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="livox_cad_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="livox_cad_link"/>
+    <origin xyz="0 0 0"/>
+  </joint>
+
+    <!-- Livox Mid-360 Simulated GPU LiDAR -->
+  <gazebo reference="livox_frame">
+
+    <sensor name="livox_mid360" type="gpu_lidar">
+    <gz_frame_id>livox_frame</gz_frame_id>
+
+      <pose>0 0 0 0 0 0</pose>
+
+      <topic>/livox/points</topic>
+
+      <update_rate>10</update_rate>
+
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+
+      <lidar>
+
+        <scan>
+
+          <horizontal>
+            <samples>1024</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+
+          <vertical>
+            <samples>32</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.1222</min_angle>
+            <max_angle>0.9076</max_angle>
+          </vertical>
+
+        </scan>
+
+        <range>
+          <min>0.10</min>
+          <max>40.0</max>
+          <resolution>0.01</resolution>
+        </range>
+
+      </lidar>
+
+    </sensor>
+
+  </gazebo>
+
+  <link name="motor_1_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.0010" ixy="0" ixz="0"
+               iyy="0.0010" iyz="0" izz="0.0010"/>
+    </inertial>
+
+    <visual>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/motor_11.stl"/>
+      </geometry>
+      <material name="motor_grey_1">
+        <color rgba="0.28 0.30 0.32 1.0"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="motor_1_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="motor_1_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+
+  <link name="motor_2_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.0010" ixy="0" ixz="0"
+               iyy="0.0010" iyz="0" izz="0.0010"/>
+    </inertial>
+
+    <visual>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/motor_22.stl"/>
+      </geometry>
+      <material name="motor_grey_2">
+        <color rgba="0.28 0.30 0.32 1.0"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="motor_2_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="motor_2_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+
+  <link name="motor_3_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.0010" ixy="0" ixz="0"
+               iyy="0.0010" iyz="0" izz="0.0010"/>
+    </inertial>
+
+    <visual>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/motor_33.stl"/>
+      </geometry>
+      <material name="motor_grey_3">
+        <color rgba="0.28 0.30 0.32 1.0"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="motor_3_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="motor_3_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+
+  <link name="motor_4_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.0010" ixy="0" ixz="0"
+               iyy="0.0010" iyz="0" izz="0.0010"/>
+    </inertial>
+
+    <visual>
+      <geometry>
+        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/motor_44.stl"/>
+      </geometry>
+      <material name="motor_grey_4">
+        <color rgba="0.28 0.30 0.32 1.0"/>
+      </material>
+    </visual>
+  </link>
+  <joint name="motor_4_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="motor_4_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+  </joint>
+
+  <!-- Reusable wheel definition -->
+  <xacro:macro name="wheel" params="name x y">
+
+    <link name="${name}_wheel_link">
+
+      <inertial>
+        <mass value="0.70"/>
+        <inertia ixx="0.00125" ixy="0" ixz="0"
+                 iyy="0.00203" iyz="0" izz="0.00125"/>
+      </inertial>
+
+      <visual>
+        <origin rpy="1.57079632679 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}"
+                    length="${wheel_width}"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+
+      <collision>
+        <origin rpy="1.57079632679 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}"
+                    length="${wheel_width}"/>
+        </geometry>
+      </collision>
+
+    </link>
+
+    <gazebo reference="${name}_wheel_link">
+      <mu1>0.8</mu1>
+      <mu2>0.05</mu2>
+      <fdir1>1 0 0</fdir1>
+    </gazebo>
+
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="${x} ${y} ${wheel_z}"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="20" velocity="15"/>
+      <dynamics damping="0.05" friction="0.02"/>
+    </joint>
+
+  </xacro:macro>
+
+  <!-- Four wheels -->
+  <xacro:wheel name="front_left"
+               x="${wheel_x}" y="${wheel_y}"/>
+
+  <xacro:wheel name="front_right"
+               x="${wheel_x}" y="${-wheel_y}"/>
+
+  <xacro:wheel name="rear_left"
+               x="${-wheel_x}" y="${wheel_y}"/>
+
+  <xacro:wheel name="rear_right"
+               x="${-wheel_x}" y="${-wheel_y}"/>
+
+  <!-- Livox Mid-360 mounting frame -->
+  <link name="livox_frame"/>
+
+  <joint name="livox_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="livox_frame"/>
+    <origin xyz="0.2058 -0.0030 0.2072"/>
+  </joint>
+
+    <!-- ROS 2 Control interfaces for four-wheel drive -->
+  <ros2_control name="GazeboSimSystem" type="system">
+
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <joint name="front_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="front_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+  </ros2_control>
+
+  <!-- Gazebo Harmonic control plugin -->
+  <gazebo>
+    <plugin
+      filename="gz_ros2_control-system"
+      name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+
+      <parameters>
+        $(find amr_description)/config/controllers.yaml
+      </parameters>
+
+    </plugin>
+  </gazebo>
+
+</robot>
