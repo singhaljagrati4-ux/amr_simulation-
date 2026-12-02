@@ -37,7 +37,7 @@
     <visual>
       <origin xyz="0 0 0.0"/>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/chassis.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/chassis.stl"/>
       </geometry>
       <material name="green"/>
     </visual>
@@ -78,7 +78,7 @@
 
     <visual>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_00.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/part_00.stl"/>
       </geometry>
       <material name="battery_blue">
         <color rgba="0.05 0.20 0.85 1.0"/>
@@ -102,7 +102,7 @@
 
     <visual>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_45.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/part_45.stl"/>
       </geometry>
       <material name="jetson_black">
         <color rgba="0.02 0.02 0.02 1.0"/>
@@ -126,7 +126,7 @@
 
     <visual>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_46.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/part_46.stl"/>
       </geometry>
       <material name="livox_yellow">
         <color rgba="1.0 0.85 0.0 1.0"/>
@@ -134,7 +134,7 @@
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_47.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/part_47.stl"/>
       </geometry>
       <material name="livox_yellow">
         <color rgba="1.0 0.85 0.0 1.0"/>
@@ -142,7 +142,7 @@
     </visual>
     <visual>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/part_48.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/part_48.stl"/>
       </geometry>
       <material name="livox_yellow">
         <color rgba="1.0 0.85 0.0 1.0"/>
@@ -212,7 +212,7 @@
 
     <visual>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/motor_11.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/motor_11.stl"/>
       </geometry>
       <material name="motor_grey_1">
         <color rgba="0.28 0.30 0.32 1.0"/>
@@ -236,7 +236,7 @@
 
     <visual>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/motor_22.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/motor_22.stl"/>
       </geometry>
       <material name="motor_grey_2">
         <color rgba="0.28 0.30 0.32 1.0"/>
@@ -260,7 +260,7 @@
 
     <visual>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/motor_33.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/motor_33.stl"/>
       </geometry>
       <material name="motor_grey_3">
         <color rgba="0.28 0.30 0.32 1.0"/>
@@ -284,7 +284,7 @@
 
     <visual>
       <geometry>
-        <mesh filename="file:///home/gyrotronics/amr_simulation_ws/src/amr_description/meshes/cad/ros_ready/motor_44.stl"/>
+        <mesh filename="file://$(find amr_description)/meshes/cad/ros_ready/motor_44.stl"/>
       </geometry>
       <material name="motor_grey_4">
         <color rgba="0.28 0.30 0.32 1.0"/>

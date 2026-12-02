@@ -1,13 +1,23 @@
 
+from geometry_msgs.msg import TwistStamped
 import rclpy
 from rclpy.node import Node
-from geometry_msgs.msg import TwistStamped
+import rclpy.parameter
 
 
 class AMRVelocityController(Node):
 
     def __init__(self):
-        super().__init__('amr_velocity_controller')
+        super().__init__(
+            'amr_velocity_controller',
+            parameter_overrides=[
+                rclpy.parameter.Parameter(
+                    'use_sim_time',
+                    rclpy.parameter.Parameter.Type.BOOL,
+                    True
+                )
+            ]
+        )
 
         self.declare_parameter('linear_x', 0.0)
         self.declare_parameter('angular_z', 0.0)

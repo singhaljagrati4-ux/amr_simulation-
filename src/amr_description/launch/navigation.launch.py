@@ -1,25 +1,14 @@
+import os
+
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch_ros.actions import Node
-from ament_index_python.packages import get_package_share_directory
-import os
 
 
 def generate_launch_description():
 
     pkg_share = get_package_share_directory('amr_description')
     nav2_params_file = os.path.join(pkg_share, 'config', 'nav2_params.yaml')
-
-    # ── Map server — loads the saved map file ─────────────────────────────────
-    map_server = Node(
-        package='nav2_map_server',
-        executable='map_server',
-        name='map_server',
-        output='screen',
-        parameters=[
-            nav2_params_file,
-            {'use_sim_time': True}
-        ]
-    )
 
     # ── AMCL — localises robot on the saved map (publishes map→odom TF) ───────
     amcl = Node(
@@ -122,7 +111,6 @@ def generate_launch_description():
             'use_sim_time': True,
             'autostart': True,
             'node_names': [
-                'map_server',
                 'amcl',
                 'controller_server',
                 'smoother_server',
@@ -135,7 +123,6 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
-        map_server,
         amcl,
         controller_server,
         planner_server,

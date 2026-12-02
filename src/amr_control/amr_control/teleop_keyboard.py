@@ -4,28 +4,28 @@
 #  INDUSTRIAL AMR TELEOPERATION (keyboard)
 # ====================================================
 
-import sys
 import select
+import sys
 import termios
 import tty
 
-import rclpy
-import rclpy.parameter
-from rclpy.node import Node
 from geometry_msgs.msg import TwistStamped
+import rclpy
+from rclpy.node import Node
+import rclpy.parameter
 
 # ====================================================
 #  SPEED LIMITS
 # ====================================================
 
 MAX_LINEAR_VELOCITY = 0.50      # m/s  (hard limit)
-MAX_ANGULAR_VELOCITY = 2.00# rad/s (hard limit)
+MAX_ANGULAR_VELOCITY = 2.00  # rad/s (hard limit)
 
-LINEAR_STEP   = 0.05
-ANGULAR_STEP  = 0.30
+LINEAR_STEP = 0.05
+ANGULAR_STEP = 0.30
 
-LINEAR_RAMP   = 0.025
-ANGULAR_RAMP  = 0.10
+LINEAR_RAMP = 0.025
+ANGULAR_RAMP = 0.10
 
 PUBLISH_RATE = 20.0             # Hz – how often we publish TwistStamped
 
@@ -73,13 +73,14 @@ CTRL-C : Quit
 #  UTILS
 # ====================================================
 
+
 def constrain(value, minimum, maximum):
     """Clamp *value* between *minimum* and *maximum*."""
     return max(minimum, min(value, maximum))
 
 
 def make_profile(current, target, step):
-    """Simple linear ramp towards *target*."""
+    """Linearly ramp current velocity towards *target*."""
     if target > current:
         return min(target, current + step)
     elif target < current:
@@ -119,19 +120,19 @@ class AMRTeleop(Node):
         # -------------------------------------------------
         # Speed limits (modifiable at runtime via keys)
         # -------------------------------------------------
-        self.max_linear  = 0.20
+        self.max_linear = 0.20
         self.max_angular = 0.50
 
         # -------------------------------------------------
         # Target velocities (set by key presses)
         # -------------------------------------------------
-        self.target_linear  = 0.0
+        self.target_linear = 0.0
         self.target_angular = 0.0
 
         # -------------------------------------------------
         # Current velocities (ramped towards the targets)
         # -------------------------------------------------
-        self.current_linear  = 0.0
+        self.current_linear = 0.0
         self.current_angular = 0.0
 
         # -------------------------------------------------
@@ -140,7 +141,6 @@ class AMRTeleop(Node):
         self.settings = termios.tcgetattr(sys.stdin)
 
         self.get_logger().info('Industrial AMR teleoperation initialized')
-
 
     # -----------------------------------------------------------------
     #  PUBLISH VELOCITY (called by timer)
@@ -167,7 +167,6 @@ class AMRTeleop(Node):
 
         self.publisher.publish(msg)
 
-
     # -----------------------------------------------------------------
     #  STOP ROBOT
     # -----------------------------------------------------------------
@@ -179,7 +178,6 @@ class AMRTeleop(Node):
         self.current_angular = 0.0
         # The next timer tick will publish the zero‑velocity command
         self.publish_velocity()
-
 
     # -----------------------------------------------------------------
     #  DISPLAY (full screen help + live status)
@@ -197,18 +195,17 @@ class AMRTeleop(Node):
             f'velocity: linear {self.current_linear:+.3f} m/s | '
             f'angular {self.current_angular:+.3f} rad/s\n'
         )
-        sys.stdout.write(
-            f'status: {"STOPPED" if self.current_linear == 0.0 and self.current_angular == 0.0 else "MOVING"}\n'
-        )
+        is_stopped = self.current_linear == 0.0 and self.current_angular == 0.0
+        sys.stdout.write(f'status: {"STOPPED" if is_stopped else "MOVING"}\n')
         sys.stdout.flush()
-
 
     # -----------------------------------------------------------------
     #  UPDATE DISPLAY (only the status lines, no full clear)
     # -----------------------------------------------------------------
     def update_display(self):
         """Rewrite the last three lines with the newest status."""
-        status = 'STOPPED' if self.current_linear == 0.0 and self.current_angular == 0.0 else 'MOVING'
+        is_stopped = self.current_linear == 0.0 and self.current_angular == 0.0
+        status = 'STOPPED' if is_stopped else 'MOVING'
 
         # Move cursor up three lines and clear each line
         sys.stdout.write('\033[3A')          # up 3 lines
@@ -220,7 +217,6 @@ class AMRTeleop(Node):
         sys.stdout.write('\033[2K')
         sys.stdout.write(f'status: {status}\n')
         sys.stdout.flush()
-
 
     # -----------------------------------------------------------------
     #  KEY PROCESSING (called from the main loop)
@@ -299,7 +295,6 @@ class AMRTeleop(Node):
         # -------------------------------------------------
         else:
             pass
-
 
     # -----------------------------------------------------------------
     #  MAIN RUN LOOP

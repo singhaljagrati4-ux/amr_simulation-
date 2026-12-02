@@ -66,11 +66,6 @@ Drive the robot around to test movement or during SLAM mapping:
 # Terminal 3
 ros2 run amr_control teleop_keyboard
 ```
-*Alternative controllers available in `amr_control`:*
-- `ros2 run amr_control skid_steer`
-- `ros2 run amr_control amr_velocity`
-- `ros2 run amr_control velocity_test`
-
 ---
 
 ### Step 3: Mapping (SLAM)
@@ -85,15 +80,30 @@ To map an unknown environment using `slam_toolbox`:
    ```bash
    ros2 run nav2_map_server map_saver_cli -f ~/amr_simulation_ws/src/amr_description/maps/my_map
    ```
-### Step 4: Autonomous Navigation (Nav2)
-Once a map is generated, start the autonomous navigation stack (AMCL localization, costmaps, global planner, and local controller):
+### Step 4: Load Map & Autonomous Navigation (Nav2)
+Once a map is generated, launch the map server in its own terminal (so you can swap map names easily via `map:=`) and then start the Nav2 stack:
 
-```bash
-ros2 launch amr_description navigation.launch.py
-```
+1. **Launch the Map Server** (defaults to `src/amr_description/maps/my_map.yaml`):
+   ```bash
+   # Default map (my_map.yaml)
+   ros2 launch amr_description map_server.launch.py
 
-1. In RViz, use the **2D Pose Estimate** tool to set the initial pose of the AMR.
-2. Use the **Nav2 Goal** tool to give target navigation goals to the robot.
+   # Or specify another map filename inside amr_description/maps/
+   ros2 launch amr_description map_server.launch.py map:=amr_world.yaml
+
+   # Or specify a full path to any map .yaml file
+   ros2 launch amr_description map_server.launch.py map:=/path/to/your_map.yaml
+   ```
+
+2. **Launch Nav2** (AMCL localization, costmaps, global planner, and local controller):
+   ```bash
+   ros2 launch amr_description navigation.launch.py
+   ```
+
+3. **In RViz**:
+   - Load `src/amr_description/rviz/amr_nav.rviz` (or set **Fixed Frame** to `map`, add a **Map** display on `/map`, and set **RobotModel → Description Topic → Durability Policy** to `Transient Local`).
+   - Use the **2D Pose Estimate** tool to set the initial pose of the AMR.
+   - Use the **Nav2 Goal** tool to give target navigation goals to the robot.
 
 ---
 
@@ -117,3 +127,12 @@ unset AMENT_PREFIX_PATH COLCON_PREFIX_PATH ROS_PACKAGE_PATH
 source /opt/ros/jazzy/setup.bash
 source ~/amr_simulation_ws/install/setup.bash
 ```
+
+### Map is not loading in RViz
+1. Ensure `map_server.launch.py` is running with a valid `.yaml` file (`ros2 topic info /map` should show `Publisher count: 1`).
+2. Start `navigation.launch.py` (or `slam.launch.py`) so `amcl` (or `slam_toolbox`) publishes the `map -> odom` transform, and set RViz **Fixed Frame** to `map`.
+
+### Robot model (`RobotModel`) is not loading in RViz
+1. **Stop any running hardware bringup (`amr_bringup` from `~/amr_ws`)** or isolate your simulation terminals with `export ROS_DOMAIN_ID=1`. Running hardware and Gazebo simulation on the same ROS domain causes duplicate `/robot_description` publishers and mixes wall-clock `/tf` timestamps with Gazebo sim time (`/clock`), preventing `amcl` from publishing `map -> odom` and breaking TF lookup in RViz.
+2. Under **Displays → RobotModel → Description Topic** in RViz, set **Durability Policy** to **`Transient Local`** so RViz receives `/robot_description` latched by `robot_state_publisher`.
+3. If **Fixed Frame** is `map`, make sure `navigation.launch.py` is active and use **2D Pose Estimate** so `map -> odom` is published (or set **Fixed Frame** to `odom` when testing without Nav2/SLAM).

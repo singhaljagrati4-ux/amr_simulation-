@@ -49,7 +49,7 @@ amcl:
 map_server:
   ros__parameters:
     use_sim_time: true
-    yaml_filename: "/home/gyrotronics/my_map.yaml"
+    yaml_filename: "/home/gyrotronics/amr_simulation_ws/src/amr_description/maps/my_map.yaml"
     topic_name: "map"
     frame_id: "map"
 
@@ -57,7 +57,7 @@ bt_navigator:
   ros__parameters:
     use_sim_time: true
     global_frame: map
-    robot_base_frame: base_link
+    robot_base_frame: base_footprint
     odom_topic: /diff_drive_controller/odom
     bt_loop_duration: 10
     default_server_timeout: 20
@@ -135,7 +135,7 @@ local_costmap:
       update_frequency: 5.0
       publish_frequency: 2.0
       global_frame: odom
-      robot_base_frame: base_link
+      robot_base_frame: base_footprint
       rolling_window: true
       width: 3
       height: 3
@@ -162,7 +162,7 @@ local_costmap:
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
           obstacle_min_range: 0.0
-          inf_is_valid: false
+          inf_is_valid: true
           obstacle_range: 2.5
           raytrace_range: 3.0
       always_send_full_costmap: True
@@ -174,7 +174,7 @@ global_costmap:
       update_frequency: 1.0
       publish_frequency: 1.0
       global_frame: map
-      robot_base_frame: base_link
+      robot_base_frame: base_footprint
       robot_radius: 0.22
       resolution: 0.05
       transform_tolerance: 1.0
@@ -194,6 +194,7 @@ global_costmap:
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
           obstacle_min_range: 0.0
+          inf_is_valid: true
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
@@ -244,7 +245,7 @@ behavior_server:
       plugin: "nav2_behaviors::Wait"
     local_frame: odom
     global_frame: map
-    robot_base_frame: base_link
+    robot_base_frame: base_footprint
     transform_tolerance: 0.1
     simulate_ahead_time: 2.0
     max_rotational_vel: 1.0

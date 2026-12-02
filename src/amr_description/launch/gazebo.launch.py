@@ -1,12 +1,13 @@
 from launch import LaunchDescription
 from launch.actions import (
+    DeclareLaunchArgument,
     IncludeLaunchDescription,
-    TimerAction,
     RegisterEventHandler,
+    TimerAction,
 )
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, PathJoinSubstitution
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
@@ -15,6 +16,15 @@ from launch_ros.substitutions import FindPackageShare
 def generate_launch_description():
 
     pkg_share = FindPackageShare('amr_description')
+
+    world_file = PathJoinSubstitution([pkg_share, 'amr_world.sdf'])
+    default_rviz_config = PathJoinSubstitution([pkg_share, 'rviz', 'amr_sim.rviz'])
+
+    rviz_config_arg = DeclareLaunchArgument(
+        'rviz_config',
+        default_value=default_rviz_config,
+        description='Path to the RViz2 configuration file.'
+    )
 
     xacro_file = PathJoinSubstitution([
         pkg_share,
@@ -63,7 +73,7 @@ def generate_launch_description():
             ])
         ),
         launch_arguments={
-            'gz_args': '-r /home/gyrotronics/amr_simulation_ws/src/amr_description/amr_world.sdf'
+            'gz_args': ['-r ', world_file]
         }.items()
     )
 
@@ -139,12 +149,14 @@ def generate_launch_description():
         executable='rviz2',
         name='rviz',
         output='screen',
+        arguments=['-d', LaunchConfiguration('rviz_config')],
         parameters=[{
             'use_sim_time': True
         }]
     )
 
     return LaunchDescription([
+        rviz_config_arg,
         gazebo,
         clock_bridge,
         livox_bridge,

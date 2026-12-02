@@ -8,7 +8,7 @@ This document describes what each package in `amr_simulation_ws` does and how la
 
 | Package | Build Type | Responsibility |
 | :--- | :--- | :--- |
-| `amr_description` | `ament_cmake` | **Robot model, simulation world, launch orchestration, & configs.** Contains the URDF/Xacro model, CAD STL meshes, Gazebo Harmonic world SDF, RViz configs, saved maps, all 4 launch files, and YAML parameters for `ros2_control`, `pointcloud_to_laserscan`, `slam_toolbox`, and `nav2`. |
+| `amr_description` | `ament_cmake` | **Robot model, simulation world, launch orchestration, & configs.** Contains the URDF/Xacro model, CAD STL meshes, Gazebo Harmonic world SDF, RViz configs, saved maps, all 5 launch files, and YAML parameters for `ros2_control`, `pointcloud_to_laserscan`, `slam_toolbox`, and `nav2`. |
 | `amr_control` | `ament_python` | **Teleoperation & velocity test nodes.** Provides keyboard teleop and fixed-velocity publishers for manual driving during testing or SLAM mapping, plus a standalone kinematics script. |
 | `livox_mid360_gz` | `ament_cmake` | **Custom Gazebo Harmonic Livox plugin (WIP).** Builds `livox_mid360_plugin` (`livox_mid360_gz::LivoxMid360Plugin`). Point-cloud generation in `PostUpdate()` is currently a placeholder; the URDF uses Gazebo's built-in `gpu_lidar` sensor instead. |
 
@@ -43,10 +43,10 @@ flowchart TD
     subgraph SLAM_NAV["3. Mapping or Autonomous Navigation (amr_description)"]
         SCAN --> SLAM["async_slam_toolbox_node\n(slam.launch.py)"]
         SLAM -->|"map -> odom TF + /map"| MAP_SAVE["map_saver_cli (.yaml / .pgm)"]
-        MAP_SAVE --> MS["nav2_map_server\n(navigation.launch.py)"]
+        MAP_SAVE --> MS["nav2_map_server\n(map_server.launch.py)"]
         SCAN --> AMCL["nav2_amcl"]
         MS -->|"/map"| AMCL
-        AMCL -->|"map -> odom TF"| NAV2["Nav2 Stack\n(bt_navigator -> planner_server ->\ncontroller_server / behavior_server)"]
+        AMCL -->|"map -> odom TF"| NAV2["Nav2 Stack (navigation.launch.py)\n(bt_navigator -> planner_server ->\ncontroller_server / behavior_server)"]
         NAV2 -->|"TwistStamped\n(remapped cmd_vel)"| DDC_CMD
     end
 ```
@@ -83,9 +83,12 @@ flowchart TD
 - Consumes `/scan` and `odom → base_footprint` TF; publishes `/map` and `map → odom` TF.
 - Maps are saved with `nav2_map_server map_saver_cli` into `maps/` (e.g., `maps/my_map.yaml` / `.pgm`).
 
-#### 5) Step 4 — Autonomous Navigation (`launch/navigation.launch.py`)
+#### 5) Step 4 — Standalone Map Server (`launch/map_server.launch.py`)
+- Launches `nav2_map_server` (`map_server`) and its dedicated `lifecycle_manager_map` using `config/nav2_params.yaml`.
+- Accepts a `map` launch argument (`map:=<filename.yaml>` inside `amr_description/maps/` or a full `.yaml` path, defaulting to `maps/my_map.yaml`), overriding `yaml_filename` at launch time and publishing `/map`.
+
+#### 6) Step 5 — Autonomous Navigation (`launch/navigation.launch.py`)
 - Launches the Nav2 nodes configured by `config/nav2_params.yaml` and managed by `lifecycle_manager_navigation`:
-  - `map_server`: serves the saved static map on `/map` *(configured in `config/nav2_params.yaml` via `yaml_filename: "/home/gyrotronics/my_map.yaml"`)*
   - `amcl`: particle-filter localization using `/scan` and `/map`, broadcasting `map → odom` TF
   - `planner_server`: `NavfnPlanner` (A*) on the global costmap
   - `smoother_server`: `SimpleSmoother` path refinement
